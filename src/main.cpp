@@ -262,30 +262,31 @@ inline void toggle_cursor(GLFWwindow* window)
     p_key_was_pressed = p_key_is_pressed;
 }
 
-#if 0
+#if 1
 void begin_stencil_write()
 {
     glEnable(GL_DEPTH_TEST);
+    glEnable(GL_STENCIL_TEST);
+    glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
     glStencilFunc(GL_ALWAYS, 1, 0xFF);
     glStencilMask(0xFF);
 }
 
-void begin_stencil_outline(Shader& outline_shader, Camera& camera, glm::mat4& model)
+void begin_stencil_outline(Shader& outline_shader, glm::mat4& model, glm::mat4& view, glm::mat4& projection)
 {
     // set object outling shader
     glStencilFunc(GL_NOTEQUAL, 1, 0xFF);
     glStencilMask(0x00);
     glDisable(GL_DEPTH_TEST);
 
-    outline_shader.use();
-
     // glm::mat4 outline_view = camera.get_view_matrix();
     // glm::mat4 outline_projection = glm::perspective(glm::radians(camera.fov), WIN_ASPECT, 0.1f, 100.0f);
 
+    outline_shader.use();
     outline_shader.set_mat4("model", model);
-    // outline_shader.set_mat4("view", outline_view);
-    // outline_shader.set_mat4("projection", outline_projection);
-    outline_shader.set_float("outline_thickness", 0.03f);
+    outline_shader.set_mat4("view", view);
+    outline_shader.set_mat4("projection", projection);
+    outline_shader.set_float("outline_thickness", 0.005f);
 }
 
 void end_stencil_outline()
@@ -346,9 +347,9 @@ int main()
     // when stencil value of a fragment is '1' the fragment passes the test
     // and is drawn or discarded (in this case it's discarded)
 
-    glDepthFunc(GL_LESS);
-    glEnable(GL_STENCIL_TEST);
-    glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+    // glDepthFunc(GL_LESS);
+    // glEnable(GL_STENCIL_TEST);
+    // glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
 
     window_background_color();
 
@@ -436,9 +437,7 @@ int main()
         floor.draw(shader);
 
         // render the model poly-human 1
-        glEnable(GL_DEPTH_TEST);
-        glStencilFunc(GL_ALWAYS, 1, 0xFF);
-        glStencilMask(0xFF);
+        begin_stencil_write();
 
         glm::mat4 model = glm::mat4(1.0f);
         model = glm::translate(model, glm::vec3(-2.0f, 0.0f, 0.0f)); 
@@ -453,13 +452,6 @@ int main()
         shader.set_mat4("model", model);
         hum_model_1.draw(shader); // main shader
 
-        // set object outling shader
-        glStencilFunc(GL_NOTEQUAL, 1, 0xFF);
-        glStencilMask(0x00);
-        glDisable(GL_DEPTH_TEST);
-
-        outline_shader.use();
-
         // render the model poly-human 2
         glm::mat4 model_2 = glm::mat4(1.0f);
         model_2 = glm::translate(model_2, glm::vec3(2.0f, 0.0f, 0.0f)); 
@@ -471,11 +463,15 @@ int main()
         shader.set_mat4("model", model_2);
         hum_model_2.draw(shader); // main shader
 
+        begin_stencil_outline(outline_shader, model, view, projection);
+        hum_model_1.draw(outline_shader);
+
+        begin_stencil_outline(outline_shader, model_2, view, projection);
+        hum_model_2.draw(outline_shader);
+
         // ui::render_gui_window();
 
-        glStencilFunc(GL_ALWAYS, 0, 0xFF);
-        glEnable(GL_DEPTH_TEST);
-        glStencilMask(0xFF);
+        end_stencil_outline();
 
         framebuffer_size_callback(main_window, WIN_WIDTH, WIN_HEIGHT);
         glfwSwapBuffers(main_window);
