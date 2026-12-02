@@ -262,7 +262,6 @@ inline void toggle_cursor(GLFWwindow* window)
     p_key_was_pressed = p_key_is_pressed;
 }
 
-#if 1
 void begin_stencil_write()
 {
     glEnable(GL_DEPTH_TEST);
@@ -272,21 +271,21 @@ void begin_stencil_write()
     glStencilMask(0xFF);
 }
 
-void begin_stencil_outline(Shader& outline_shader, glm::mat4& model, glm::mat4& view, glm::mat4& projection)
+void begin_stencil_outline(Shader& outline_shader, glm::mat4& model, glm::mat4& view, glm::mat4& projection,
+                           glm::vec3& outline_color)
 {
-    // set object outling shader
     glStencilFunc(GL_NOTEQUAL, 1, 0xFF);
     glStencilMask(0x00);
     glDisable(GL_DEPTH_TEST);
-
-    // glm::mat4 outline_view = camera.get_view_matrix();
-    // glm::mat4 outline_projection = glm::perspective(glm::radians(camera.fov), WIN_ASPECT, 0.1f, 100.0f);
 
     outline_shader.use();
     outline_shader.set_mat4("model", model);
     outline_shader.set_mat4("view", view);
     outline_shader.set_mat4("projection", projection);
-    outline_shader.set_float("outline_thickness", 0.005f);
+    outline_shader.set_vec3("outline_color", outline_color);
+
+    outline_shader.set_float("outline_thickness", 0.015f);
+
 }
 
 void end_stencil_outline()
@@ -295,7 +294,6 @@ void end_stencil_outline()
     glEnable(GL_DEPTH_TEST);
     glStencilMask(0xFF);
 }
-#endif
 
 LightManager light_manager;
 
@@ -343,14 +341,6 @@ int main()
     // enable depth test to view in 3d
     glEnable(GL_DEPTH_TEST);
 
-    // stencil test related functions
-    // when stencil value of a fragment is '1' the fragment passes the test
-    // and is drawn or discarded (in this case it's discarded)
-
-    // glDepthFunc(GL_LESS);
-    // glEnable(GL_STENCIL_TEST);
-    // glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
-
     window_background_color();
 
     // shader code files
@@ -365,13 +355,14 @@ int main()
     Model floor("assets/models/checkered_tile_floor/scene.gltf");
 
     ui::init_gui_window(main_window);
+    glm::vec3 border_color {};
 
     // main render loop
     while (!glfwWindowShouldClose(main_window))
     {
         glfwPollEvents();
 
-        // ui::start_gui_window_frame();
+        ui::start_gui_window_frame();
         toggle_cursor(main_window);
 
         // calculate delta time 
@@ -414,7 +405,7 @@ int main()
         managed_spot_light(light_manager);
 
         // create GUI window
-        // ui::create_gui_window("GUI WINDOW 1", ImVec4{1.00f, 1.00f, 1.00f, 1.00f}, "Light OFF");
+        ui::create_gui_window("Border Color", border_color);
 
         // material properties
         constexpr int mat_diffuse  {0};
@@ -463,13 +454,13 @@ int main()
         shader.set_mat4("model", model_2);
         hum_model_2.draw(shader); // main shader
 
-        begin_stencil_outline(outline_shader, model, view, projection);
+        begin_stencil_outline(outline_shader, model, view, projection, border_color);
         hum_model_1.draw(outline_shader);
 
-        begin_stencil_outline(outline_shader, model_2, view, projection);
+        begin_stencil_outline(outline_shader, model_2, view, projection, border_color);
         hum_model_2.draw(outline_shader);
 
-        // ui::render_gui_window();
+        ui::render_gui_window();
 
         end_stencil_outline();
 
@@ -477,7 +468,7 @@ int main()
         glfwSwapBuffers(main_window);
     }
 
-    // ui::shutdown_gui_window();
+    ui::shutdown_gui_window();
 
     // destroy window & terminate
     glfwDestroyWindow(main_window);
