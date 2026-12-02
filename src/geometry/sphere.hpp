@@ -6,6 +6,7 @@
 class Sphere
 {
     public:
+        Sphere();
         Sphere(int precision);
 
         int get_num_vertices();
@@ -16,6 +17,8 @@ class Sphere
         std::vector<glm::vec2> get_tex_coords;
         std::vector<glm::vec3> get_normals;
 
+        void intialize(int precision);
+
     private:
         int num_vertices {};
         int num_indices {};
@@ -25,5 +28,5 @@ class Sphere
         std::vector<glm::vec2> tex_coords;
         std::vector<glm::vec3> normals;
 
-        void intialize(int precision);
+        float deg_to_rad(float degrees);
 };
