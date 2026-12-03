@@ -12,10 +12,10 @@ class Sphere
         int get_num_vertices();
         int get_num_indices();
 
-        std::vector<int> get_indices;
-        std::vector<glm::vec3> get_vertices;
-        std::vector<glm::vec2> get_tex_coords;
-        std::vector<glm::vec3> get_normals;
+        std::vector<int> get_indices();
+        std::vector<glm::vec3> get_vertices();
+        std::vector<glm::vec2> get_tex_coords();
+        std::vector<glm::vec3> get_normals();
 
         void intialize(int precision);
 
