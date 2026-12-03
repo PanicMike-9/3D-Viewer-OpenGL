@@ -74,7 +74,6 @@ int Sphere::get_num_vertices()
 
 int Sphere::get_num_indices()
 {
-
     return num_indices;
 }
 
@@ -83,12 +82,10 @@ std::vector<std::int32_t> Sphere::get_indices()
     return indices;
 }
 
-
 std::vector<glm::vec3> Sphere::get_vertices()
 {
     return vertices;
 }
-
 
 std::vector<glm::vec2> Sphere::get_tex_coords()
 {
