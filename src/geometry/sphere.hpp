@@ -27,6 +27,4 @@ class Sphere
         std::vector<glm::vec3> vertices;
         std::vector<glm::vec2> tex_coords;
         std::vector<glm::vec3> normals;
-
-        float deg_to_rad(float degrees);
 };
