@@ -17,13 +17,14 @@ class Sphere
         std::vector<glm::vec2> get_tex_coords();
         std::vector<glm::vec3> get_normals();
 
-        void intialize(int precision);
 
     private:
+        void draw(int precision);
+
         int num_vertices {};
         int num_indices {};
 
-        std::vector<int> indices;
+        std::vector<std::int32_t> indices;
         std::vector<glm::vec3> vertices;
         std::vector<glm::vec2> tex_coords;
         std::vector<glm::vec3> normals;
