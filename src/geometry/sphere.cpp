@@ -13,42 +13,31 @@ Sphere::Sphere(int precision)
 
 void Sphere::draw(int precision)
 {
-    num_vertices = precision + 1 * precision + 1;
+    num_vertices = (precision + 1) * (precision + 1);
     num_indices  = precision * precision * 6;
 
-    for (int i {}; i < num_vertices; ++i)
-    {
-        vertices.emplace_back(glm::vec3());
-    }
-
-    for (int i {}; i < num_vertices; ++i)
-    {
-        tex_coords.emplace_back(glm::vec2());
-    }
-
-    for (int i {}; i < num_vertices; ++i)
-    {
-        normals.emplace_back(glm::vec3());
-    }
-
-    for (int i {}; i < num_indices; ++i)
-    {
-        indices.emplace_back(0);
-    }
+    vertices.reserve(num_indices);
+     indices.reserve(num_indices);
 
     // triangle vertices
     for (int i {}; i <= precision; ++i)
     {
         for (int j {}; j <= precision; ++j)
         {
-            float y = glm::cos(glm::radians(180.0f - i * 180.0f / precision));
-            float x = -glm::cos(glm::radians(j * 360.0f / precision)) * glm::abs(glm::cos(glm::asin(y)));
-            float z = glm::sin(glm::radians(j * 360.0f / precision)) * glm::abs(glm::cos(glm::asin(y)));
+            float phi         = glm::radians(180.0f - i * 180.0f / precision);
+            float theta       = glm::radians(j * 360.0f / precision);
+            float ring_radius = glm::sin(phi);
 
-            vertices[i * (precision + 1) + j] = glm::vec3(x, y, z);
-            tex_coords[i * (precision + 1) + j] = glm::vec2(static_cast<float>(j / precision), 
-                                                            static_cast<float>(i / precision));
-            normals[i * (precision + 1) + j] = glm::vec3(x, y, z);
+            float y =  glm::cos(phi);
+            float x = -glm::cos(theta) * ring_radius;
+            float z =  glm::sin(theta) * ring_radius;
+
+            vertices.emplace_back
+            (
+                glm::vec3(x, y, z),
+                glm::vec3(x, y, z),
+                glm::vec2(static_cast<float>(j / precision), static_cast<float>(i / precision))
+            );
         }
     }
 
@@ -77,22 +66,12 @@ int Sphere::get_num_indices()
     return num_indices;
 }
 
-std::vector<std::int32_t> Sphere::get_indices()
+const std::vector<std::int32_t>& Sphere::get_indices() const noexcept
 {
     return indices;
 }
 
-std::vector<glm::vec3> Sphere::get_vertices()
+const std::vector<Vertex>& Sphere::get_vertices() const noexcept
 {
     return vertices;
-}
-
-std::vector<glm::vec2> Sphere::get_tex_coords()
-{
-    return tex_coords;
-}
-
-std::vector<glm::vec3> Sphere::get_normals()
-{
-    return normals;
 }
