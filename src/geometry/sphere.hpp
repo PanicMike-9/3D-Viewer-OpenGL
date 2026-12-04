@@ -3,19 +3,24 @@
 #include <vector>
 #include <glm/glm.hpp>
 
+struct Vertex
+{
+    glm::vec3 position;
+    glm::vec3 normal;
+    glm::vec2 uv;
+};
+
 class Sphere
 {
     public:
         Sphere();
-        Sphere(int precision);
+    Sphere(int precision);
 
         int get_num_vertices();
         int get_num_indices();
 
-        std::vector<int> get_indices();
-        std::vector<glm::vec3> get_vertices();
-        std::vector<glm::vec2> get_tex_coords();
-        std::vector<glm::vec3> get_normals();
+        const std::vector<std::int32_t>& get_indices() const noexcept;
+        const std::vector<Vertex>& get_vertices() const noexcept;
 
 
     private:
@@ -25,7 +30,5 @@ class Sphere
         int num_indices {};
 
         std::vector<std::int32_t> indices;
-        std::vector<glm::vec3> vertices;
-        std::vector<glm::vec2> tex_coords;
-        std::vector<glm::vec3> normals;
+        std::vector<Vertex> vertices;
 };
