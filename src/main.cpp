@@ -19,6 +19,7 @@
 #include "light_manager.hpp"
 #include "input_callbacks.hpp"
 #include "editor_ui.hpp"
+#include "geometry/sphere.hpp"
 
 // ImGui header files
 #include "imgui.h"
@@ -296,6 +297,9 @@ void end_stencil_outline()
 }
 
 LightManager light_manager;
+
+// sphere testing
+Sphere sphere(48);
 
 int main()
 {
