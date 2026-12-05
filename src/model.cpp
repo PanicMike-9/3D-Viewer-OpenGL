@@ -2,8 +2,9 @@
 #include "vendor/stb_image.h"
 
 #include "model.hpp"
+
 // constructor
-Model::Model(char* path)
+Model::Model(const std::string& path)
 {
     load_model(path);
 }
@@ -18,7 +19,7 @@ void Model::draw(Shader& shader)
 }
 
 // load models and handle model loading error
-void Model::load_model(std::string path)
+void Model::load_model(const std::string& path)
 {
     Assimp::Importer import;
     const aiScene* scene = import.ReadFile(path, aiProcess_Triangulate | aiProcess_FlipUVs);
