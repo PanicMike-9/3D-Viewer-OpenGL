@@ -3,18 +3,22 @@
 #include <vector>
 #include <glm/glm.hpp>
 
-struct Vertex
+#include "src/mesh.hpp"
+
+#if 0
+struct ShapeData
 {
     glm::vec3 position;
     glm::vec3 normal;
     glm::vec2 uv;
 };
+#endif
 
 class Sphere
 {
     public:
         Sphere();
-    Sphere(int precision);
+        Sphere(int precision);
 
         int get_num_vertices();
         int get_num_indices();
