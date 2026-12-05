@@ -2,7 +2,9 @@ cmake_minimum_required(VERSION 3.10)
 
 project(3dViewerOpenGL)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 # all required project files
 add_executable(app src/main.cpp 
