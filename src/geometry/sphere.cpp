@@ -17,7 +17,7 @@ void Sphere::draw(int precision)
     num_indices  = precision * precision * 6;
 
     vertices.reserve(num_indices);
-     indices.reserve(num_indices);
+     indices.resize(num_indices);
 
     // triangle vertices
     for (int i {}; i <= precision; ++i)
@@ -36,7 +36,7 @@ void Sphere::draw(int precision)
             (
                 glm::vec3(x, y, z),
                 glm::vec3(x, y, z),
-                glm::vec2(static_cast<float>(j / precision), static_cast<float>(i / precision))
+                glm::vec2(static_cast<float>(j) / precision, static_cast<float>(i) / precision)
             );
         }
     }
