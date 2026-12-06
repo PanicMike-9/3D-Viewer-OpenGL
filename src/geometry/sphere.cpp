@@ -3,15 +3,15 @@
 
 Sphere::Sphere()
 {
-    draw(48);
+    init_sphere(48);
 }
 
 Sphere::Sphere(int precision)
 {
-    draw(precision);
+    init_sphere(precision);
 }
 
-void Sphere::draw(int precision)
+void Sphere::init_sphere(int precision)
 {
     num_vertices = (precision + 1) * (precision + 1);
     num_indices  = precision * precision * 6;
@@ -66,7 +66,7 @@ int Sphere::get_num_indices()
     return num_indices;
 }
 
-const std::vector<std::int32_t>& Sphere::get_indices() const noexcept
+const std::vector<unsigned int>& Sphere::get_indices() const noexcept
 {
     return indices;
 }

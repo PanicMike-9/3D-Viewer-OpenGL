@@ -23,16 +23,16 @@ class Sphere
         int get_num_vertices();
         int get_num_indices();
 
-        const std::vector<std::int32_t>& get_indices() const noexcept;
+        const std::vector<unsigned int>& get_indices() const noexcept;
         const std::vector<Vertex>& get_vertices() const noexcept;
 
 
     private:
-        void draw(int precision);
+        void init_sphere(int precision);
 
         int num_vertices {};
         int num_indices {};
 
-        std::vector<std::int32_t> indices;
+        std::vector<unsigned int> indices;
         std::vector<Vertex> vertices;
 };
