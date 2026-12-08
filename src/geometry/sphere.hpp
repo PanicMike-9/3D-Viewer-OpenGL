@@ -5,15 +5,6 @@
 
 #include "src/mesh.hpp"
 
-#if 0
-struct ShapeData
-{
-    glm::vec3 position;
-    glm::vec3 normal;
-    glm::vec2 uv;
-};
-#endif
-
 class Sphere
 {
     public:
