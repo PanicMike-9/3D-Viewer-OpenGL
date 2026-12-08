@@ -8,7 +8,8 @@
 #include <glm/gtc/type_ptr.hpp>
 
 // basic C++ libs
-#include <iostream>
+// #include <iostream>
+#include <print>
 #include <array>
 
 // header files
@@ -252,12 +253,12 @@ inline void toggle_cursor(GLFWwindow* window)
         if (gui_mode)
         {
             glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
-            std::cout << "Cursor Normal\n"; // for debug only
+            std::println("Cursor Normal");
         }
         else
         {
             glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-            std::cout << "Cursor Disabled\n"; // for debug only
+            std::println("Cursor Disabled");
         }
     }
     p_key_was_pressed = p_key_is_pressed;
@@ -296,36 +297,47 @@ void end_stencil_outline()
     glStencilMask(0xFF);
 }
 
-LightManager light_manager;
+void create_sphere(Shader& sphere_shader, Mesh& sphere_mesh, glm::mat4& projection, glm::mat4& view)
+{
+    sphere_shader.use();
 
-// sphere testing
-Sphere sphere(48);
+    glm::mat4 sphere_model = glm::mat4(1.0f);
+    sphere_model = glm::translate(sphere_model, glm::vec3(0.0f, 3.0f, 0.0f));
+
+    sphere_shader.set_mat4("projection", projection);
+    sphere_shader.set_mat4("view", view);
+    sphere_shader.set_mat4("model", sphere_model);
+
+    sphere_mesh.draw(sphere_shader);
+}
+
+LightManager light_manager;
 
 int main()
 {
     glfwInit();
 
-    GLFWwindow* main_window = glfwCreateWindow(WIN_WIDTH, WIN_HEIGHT, "Testing GUI", nullptr, nullptr);
+    GLFWwindow* main_window = glfwCreateWindow(WIN_WIDTH, WIN_HEIGHT, "Testing Sphere Class", nullptr, nullptr);
 
     if (!main_window)   
     {
-        std::cerr << "COULD NOT CREATE WINDOW!\n";
+        std::println("COULD NOT CREATE WINDOW!");
         glfwTerminate();
         return -1;
     }
 
-    std::cout << "WINDOW CREATED!\n";
+    std::println("WINDOW CREATED!");
 
     // create window
     glfwMakeContextCurrent(main_window);
 
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
     {
-        std::cerr << "COULD NOT INITIALIZE GLAD\n";
+        std::println("COULD NOT INITIALIZE GLAD");
         return -1;
     }
 
-    std::cout << "GLAD LOADED!\n";
+    std::println("GLAD LOADED!");
 
     // for consistent frame-rate 
     float delta_time {0.0f};
@@ -361,6 +373,11 @@ int main()
     ui::init_gui_window(main_window);
     glm::vec3 border_color {};
 
+    // sphere testing
+    Shader sphere_shader("shaders/sphere.vert", "shaders/sphere.frag");
+    Sphere sphere(48);
+    Mesh sphere_mesh(sphere.get_vertices(), sphere.get_indices());
+
     // main render loop
     while (!glfwWindowShouldClose(main_window))
     {
@@ -379,9 +396,12 @@ int main()
         // clear screen's color memory to background color
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
-        // return the view values
+        // main view and projection, used everywhere
         glm::mat4 view = camera.get_view_matrix();
         glm::mat4 projection = camera.get_projection_matrix(WIN_ASPECT);
+
+        // call all primitive shapes on top (just for testing)
+        create_sphere(sphere_shader, sphere_mesh, projection, view);
 
         // shader code (make sure to call at the top)
         shader.use(); 
@@ -407,6 +427,7 @@ int main()
         // manage light casters
         managed_point_light(light_manager);
         managed_spot_light(light_manager);
+
 
         // create GUI window
         ui::create_gui_window("Border Color", border_color);
@@ -458,15 +479,18 @@ int main()
         shader.set_mat4("model", model_2);
         hum_model_2.draw(shader); // main shader
 
+        #if 0 
+        // higher FPS when disabled temporarily (for testing)
         begin_stencil_outline(outline_shader, model, view, projection, border_color);
         hum_model_1.draw(outline_shader);
 
         begin_stencil_outline(outline_shader, model_2, view, projection, border_color);
         hum_model_2.draw(outline_shader);
-
-        ui::render_gui_window();
+        #endif
 
         end_stencil_outline();
+
+        ui::render_gui_window();
 
         framebuffer_size_callback(main_window, WIN_WIDTH, WIN_HEIGHT);
         glfwSwapBuffers(main_window);
@@ -476,10 +500,10 @@ int main()
 
     // destroy window & terminate
     glfwDestroyWindow(main_window);
-    std::cout << "glfwDestroyWindow(window) EXECUTED\n";
+    std::println("glfwDestroyWindow(window) EXECUTED");
 
     glfwTerminate();
-    std::cout << "glfwTerminate() EXECUTED\n";
+    std::println("glfwTerminate() EXECUTED");
 
     return 0;
 }
