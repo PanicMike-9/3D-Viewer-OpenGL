@@ -8,7 +8,6 @@
 class Sphere
 {
     public:
-        Sphere();
         Sphere(int precision);
 
         int get_num_vertices();
@@ -16,7 +15,6 @@ class Sphere
 
         const std::vector<unsigned int>& get_indices() const noexcept;
         const std::vector<Vertex>& get_vertices() const noexcept;
-
 
     private:
         void init_sphere(int precision);
