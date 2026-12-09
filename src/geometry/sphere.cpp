@@ -1,11 +1,6 @@
 #include "sphere.hpp"
 #include <cmath>
 
-Sphere::Sphere()
-{
-    init_sphere(48);
-}
-
 Sphere::Sphere(int precision)
 {
     init_sphere(precision);
