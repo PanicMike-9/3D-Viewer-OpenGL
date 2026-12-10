@@ -8,7 +8,6 @@
 #include <glm/gtc/type_ptr.hpp>
 
 // basic C++ libs
-// #include <iostream>
 #include <print>
 #include <array>
 
@@ -26,9 +25,10 @@
 #include "imgui.h"
 
 // window height, width and aspect ratio values
-constexpr int WIN_WIDTH = 1280;
-constexpr int WIN_HEIGHT = 720;
-constexpr float WIN_ASPECT = static_cast<float>(WIN_WIDTH) / static_cast<float>(WIN_HEIGHT);
+constexpr int WIN_WIDTH  {1280};
+constexpr int WIN_HEIGHT {720};
+
+constexpr float WIN_ASPECT {static_cast<float>(WIN_WIDTH) / static_cast<float>(WIN_HEIGHT)};
 
 constexpr std::size_t MAX_POINT_LIGHTS {4};
 constexpr std::array<glm::vec3, MAX_POINT_LIGHTS> point_lights_pos 
