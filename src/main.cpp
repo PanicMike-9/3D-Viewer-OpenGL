@@ -130,14 +130,15 @@ inline void managed_spot_light(LightManager& light_manager)
 inline void window_background_color()
 {
     // rgb phases
-    constexpr float red_bgc   {0.1f};
-    constexpr float green_bgc {0.1f};
-    constexpr float blue_bgc  {0.12f};
-    glClearColor(red_bgc, green_bgc, blue_bgc, 1.0f); 
+    constexpr float red   {0.5f};
+    constexpr float green {0.5f};
+    constexpr float blue  {0.5f};
+
+    glClearColor(red, green, blue, 1.0f); 
 }    
 
 inline void create_light_gizmo(LightManager& light_manager, Shader& gizmo_shader, Mesh& gizmo_mesh, 
-    const glm::mat4& projection, const glm::mat4& view)
+                               const glm::mat4& projection, const glm::mat4& view)
 {
     gizmo_shader.use();
     gizmo_shader.set_mat4("projection", projection);
