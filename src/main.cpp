@@ -136,67 +136,12 @@ inline void window_background_color()
     glClearColor(red_bgc, green_bgc, blue_bgc, 1.0f); 
 }    
 
-constexpr float cube_vertices[] = 
+inline void create_light_gizmo(LightManager& light_manager, Shader& gizmo_shader, Mesh& gizmo_mesh, 
+    const glm::mat4& projection, const glm::mat4& view)
 {
-   -0.5f, -0.5f, -0.5f, 
-    0.5f, -0.5f, -0.5f,  
-    0.5f,  0.5f, -0.5f,  
-    0.5f,  0.5f, -0.5f,  
-   -0.5f,  0.5f, -0.5f, 
-   -0.5f, -0.5f, -0.5f, 
-
-   -0.5f, -0.5f,  0.5f, 
-    0.5f, -0.5f,  0.5f,  
-    0.5f,  0.5f,  0.5f,  
-    0.5f,  0.5f,  0.5f,  
-   -0.5f,  0.5f,  0.5f, 
-   -0.5f, -0.5f,  0.5f, 
-
-   -0.5f,  0.5f,  0.5f, 
-   -0.5f,  0.5f, -0.5f, 
-   -0.5f, -0.5f, -0.5f, 
-   -0.5f, -0.5f, -0.5f, 
-   -0.5f, -0.5f,  0.5f, 
-   -0.5f,  0.5f,  0.5f, 
-
-    0.5f,  0.5f,  0.5f,  
-    0.5f,  0.5f, -0.5f,  
-    0.5f, -0.5f, -0.5f,  
-    0.5f, -0.5f, -0.5f,  
-    0.5f, -0.5f,  0.5f,  
-    0.5f,  0.5f,  0.5f,  
-
-   -0.5f, -0.5f, -0.5f, 
-    0.5f, -0.5f, -0.5f,  
-    0.5f, -0.5f,  0.5f,  
-    0.5f, -0.5f,  0.5f,  
-   -0.5f, -0.5f,  0.5f, 
-   -0.5f, -0.5f, -0.5f, 
-
-   -0.5f,  0.5f, -0.5f, 
-    0.5f,  0.5f, -0.5f,  
-    0.5f,  0.5f,  0.5f,  
-    0.5f,  0.5f,  0.5f,  
-   -0.5f,  0.5f,  0.5f, 
-   -0.5f,  0.5f, -0.5f, 
-};
-
-inline void create_light_gizmo(LightManager& light_manager, Shader& gizmo_shader)
-{
-    // cube gizmo configuration (temporary)
-    unsigned int cube_vao, cube_vbo;
-    glGenVertexArrays(1, &cube_vao);
-    glGenBuffers(1, &cube_vbo);
-
-    glBindBuffer(GL_ARRAY_BUFFER, cube_vbo);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(cube_vertices), cube_vertices, GL_STATIC_DRAW);
-
-    glBindVertexArray(cube_vao);
-
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(0);
-
-    glBindVertexArray(cube_vao);
+    gizmo_shader.use();
+    gizmo_shader.set_mat4("projection", projection);
+    gizmo_shader.set_mat4("view", view);
 
     // auto deduces to: const ManagedPointLight&
     // [id, light], structure creates
@@ -214,7 +159,7 @@ inline void create_light_gizmo(LightManager& light_manager, Shader& gizmo_shader
 
         gizmo_shader.set_vec3("lightColor", light.diffuse);
 
-        glDrawArrays(GL_TRIANGLES, 0, 36);
+        gizmo_mesh.draw(gizmo_shader);
     }
 
     // auto deduces to: const ManagedSpotLight&
@@ -233,10 +178,8 @@ inline void create_light_gizmo(LightManager& light_manager, Shader& gizmo_shader
 
         gizmo_shader.set_vec3("lightColor", light.diffuse);
 
-        glDrawArrays(GL_TRIANGLES, 0, 36);
+        gizmo_mesh.draw(gizmo_shader);
     }
-
-    glBindVertexArray(0);
 }
 
 inline void toggle_cursor(GLFWwindow* window)
@@ -287,7 +230,6 @@ void begin_stencil_outline(Shader& outline_shader, glm::mat4& model, glm::mat4& 
     outline_shader.set_vec3("outline_color", outline_color);
 
     outline_shader.set_float("outline_thickness", 0.015f);
-
 }
 
 void end_stencil_outline()
@@ -311,19 +253,13 @@ void create_sphere(Shader& sphere_shader, Mesh& sphere_mesh, glm::mat4& projecti
     sphere_mesh.draw(sphere_shader);
 }
 
-LightManager light_manager;
-
-int main()
+bool window_debug_msg(GLFWwindow* main_window)
 {
-    glfwInit();
-
-    GLFWwindow* main_window = glfwCreateWindow(WIN_WIDTH, WIN_HEIGHT, "Testing Sphere Class", nullptr, nullptr);
-
     if (!main_window)   
     {
         std::println("COULD NOT CREATE WINDOW!");
         glfwTerminate();
-        return -1;
+        return false;
     }
 
     std::println("WINDOW CREATED!");
@@ -331,13 +267,39 @@ int main()
     // create window
     glfwMakeContextCurrent(main_window);
 
-    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
+    if (!gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress)))
     {
-        std::println("COULD NOT INITIALIZE GLAD");
-        return -1;
+        std::println("COULD NOT INITIALIZE GLAD!");
+        return false;
     }
 
     std::println("GLAD LOADED!");
+
+    return true;
+}
+
+void destroy_terminate_window(GLFWwindow* main_window)
+{
+    // destroy window & terminate
+    glfwDestroyWindow(main_window);
+    std::println("WINDOW DESTROYED!");
+
+    glfwTerminate();
+    std::println("WINDOW TERMINATED!");
+}
+
+LightManager light_manager;
+
+int main()
+{
+    glfwInit();
+
+    GLFWwindow* main_window = glfwCreateWindow(WIN_WIDTH, WIN_HEIGHT, "Test new Gizmo", nullptr, nullptr);
+
+    if (!window_debug_msg(main_window))
+    {
+        return -1;
+    }
 
     // for consistent frame-rate 
     float delta_time {0.0f};
@@ -360,12 +322,11 @@ int main()
     window_background_color();
 
     // shader code files
-    Shader shader("shaders/v_shader.vert", "shaders/f_shader.frag");
-    Shader gizmo_shader("shaders/gizmo.vert", "shaders/gizmo.frag");
+    Shader shader("shaders/lighting_shader.vert", "shaders/lighting_shader.frag");
 
     Shader outline_shader("shaders/obj_outline.vert", "shaders/obj_outline.frag");
 
-    // load assets
+    // third-party 3D assets
     Model hum_model_1("assets/models/low_poly_human/scene.gltf");
     Model hum_model_2("assets/models/low_poly_human/scene.gltf");
     Model floor("assets/models/checkered_tile_floor/scene.gltf");
@@ -375,7 +336,7 @@ int main()
 
     // sphere testing
     Shader sphere_shader("shaders/sphere.vert", "shaders/sphere.frag");
-    Sphere sphere(48);
+    Sphere sphere(36);
     Mesh sphere_mesh(sphere.get_vertices(), sphere.get_indices());
 
     // main render loop
@@ -400,9 +361,6 @@ int main()
         glm::mat4 view = camera.get_view_matrix();
         glm::mat4 projection = camera.get_projection_matrix(WIN_ASPECT);
 
-        // call all primitive shapes on top (just for testing)
-        create_sphere(sphere_shader, sphere_mesh, projection, view);
-
         // shader code (make sure to call at the top)
         shader.use(); 
 
@@ -410,16 +368,11 @@ int main()
 
         shader.set_mat4("view", view);
         shader.set_mat4("projection", projection);
-
         shader.set_vec3("view_pos", camera.position);
 
-        // set-up gizmo cube using light shader
-        gizmo_shader.use();
-
-        gizmo_shader.set_mat4("projection", projection);
-        gizmo_shader.set_mat4("view", view);
-
-        create_light_gizmo(light_manager, gizmo_shader);
+        // gizmo
+        // create_sphere(sphere_shader, sphere_mesh, projection, view);
+        create_light_gizmo(light_manager, sphere_shader, sphere_mesh, projection, view);
 
         // directional light (disabled in LightManager)
         light_manager.update_shader_uniforms(shader);
@@ -427,7 +380,6 @@ int main()
         // manage light casters
         managed_point_light(light_manager);
         managed_spot_light(light_manager);
-
 
         // create GUI window
         ui::create_gui_window("Border Color", border_color);
@@ -498,12 +450,7 @@ int main()
 
     ui::shutdown_gui_window();
 
-    // destroy window & terminate
-    glfwDestroyWindow(main_window);
-    std::println("glfwDestroyWindow(window) EXECUTED");
-
-    glfwTerminate();
-    std::println("glfwTerminate() EXECUTED");
+    destroy_terminate_window(main_window);
 
     return 0;
 }
