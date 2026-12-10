@@ -4,7 +4,7 @@ An OpenGL project built in C++ to explore 3D rendering, shaders, camera systems 
 
 ## Minimum Requirements
 
-- C++ 17 or higher
+- C++ 23
 - OpenGL 4.1 
 - GLFW
 - GLAD
