@@ -23,7 +23,6 @@ std::vector<std::pair<int, PointLight>> LightManager::get_all_point_lights() con
     return result;
 }
 
-
 SpotLight* LightManager::get_spot_light(int id)
 {
     auto find_id = std::find_if(spot_lights.begin(), spot_lights.end(),
@@ -51,7 +50,7 @@ void LightManager::update_shader_uniforms(Shader& shader) /* [[maybe_unused]] co
 {
     shader.use();
 
-    #if 0
+    #if 1
     constexpr glm::vec3 light_color {1.0f, 1.0f, 1.0f};
 
     shader.set_vec3("dir_light.direction", light_color * dir_light.direction);
