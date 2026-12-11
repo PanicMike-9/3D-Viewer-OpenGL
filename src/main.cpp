@@ -130,9 +130,9 @@ inline void managed_spot_light(LightManager& light_manager)
 inline void window_background_color()
 {
     // rgb phases
-    constexpr float red   {0.5f};
-    constexpr float green {0.5f};
-    constexpr float blue  {0.5f};
+    constexpr float red   {0.1f};
+    constexpr float green {0.1f};
+    constexpr float blue  {0.12f};
 
     glClearColor(red, green, blue, 1.0f); 
 }    
