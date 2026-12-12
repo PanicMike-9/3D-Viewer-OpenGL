@@ -336,6 +336,7 @@ int main()
     glm::vec3 border_color {};
 
     // sphere testing
+    // TODO: Blending, for transparency and more
     Shader sphere_shader("shaders/sphere.vert", "shaders/sphere.frag");
     Sphere sphere(36);
     Mesh sphere_mesh(sphere.get_vertices(), sphere.get_indices());
