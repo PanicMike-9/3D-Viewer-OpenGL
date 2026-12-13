@@ -126,3 +126,8 @@ void Shader::set_vec3(const std::string& name, const glm::vec3& vec) const
 {
     glUniform3f(glGetUniformLocation(ID, name.c_str()), vec.x, vec.y, vec.z);
 }
+
+void Shader::set_vec4(const std::string& name, const glm::vec4& vec) const
+{
+    glUniform4f(glGetUniformLocation(ID, name.c_str()), vec.x, vec.y, vec.z, vec.a);
+}
