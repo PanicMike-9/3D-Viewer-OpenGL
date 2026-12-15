@@ -16,10 +16,11 @@
 #include "camera.hpp"
 #include "model.hpp"
 #include "mesh.hpp"
-#include "light_manager.hpp"
+//#include "light_manager.hpp"
 #include "input_callbacks.hpp"
 #include "editor_ui.hpp"
 #include "geometry/sphere.hpp"
+#include "scene_light.hpp"
 
 // ImGui header files
 #include "imgui.h"
@@ -30,6 +31,7 @@ constexpr int WIN_HEIGHT {720};
 
 constexpr float WIN_ASPECT {static_cast<float>(WIN_WIDTH) / static_cast<float>(WIN_HEIGHT)};
 
+#if 0
 constexpr std::size_t MAX_POINT_LIGHTS {4};
 constexpr std::array<glm::vec3, MAX_POINT_LIGHTS> point_lights_pos 
 {    
@@ -126,6 +128,7 @@ inline void managed_spot_light(LightManager& light_manager)
         light_manager.add_spot_light(light);
     }
 }
+#endif
 
 inline void window_background_color()
 {
@@ -251,6 +254,9 @@ void create_sphere(Shader& sphere_shader, Mesh& sphere_mesh, glm::mat4& projecti
     sphere_shader.set_mat4("view", view);
     sphere_shader.set_mat4("model", sphere_model);
 
+    glm::vec3 color {1.0f, 0.45f, 0.3f};
+    sphere_shader.set_vec4("sphereColor", glm::vec4(color, 0.50f));
+
     sphere_mesh.draw(sphere_shader);
 }
 
@@ -336,10 +342,11 @@ int main()
     glm::vec3 border_color {};
 
     // sphere testing
-    // TODO: Blending, for transparency and more
-    Shader sphere_shader("shaders/sphere.vert", "shaders/sphere.frag");
+    Shader sphere_shader("shaders/light_gizmo.vert", "shaders/light_gizmo.frag");
     Sphere sphere(36);
     Mesh sphere_mesh(sphere.get_vertices(), sphere.get_indices());
+
+    Shader blending_shader("shaders/unlit_shape.vert", "shaders/unlit_shape.frag");
 
     // main render loop
     while (!glfwWindowShouldClose(main_window))
@@ -373,15 +380,13 @@ int main()
         shader.set_vec3("view_pos", camera.position);
 
         // gizmo
-        // create_sphere(sphere_shader, sphere_mesh, projection, view);
         create_light_gizmo(light_manager, sphere_shader, sphere_mesh, projection, view);
 
         // directional light (disabled in LightManager)
         light_manager.update_shader_uniforms(shader);
 
         // manage light casters
-        managed_point_light(light_manager);
-        managed_spot_light(light_manager);
+        scene::init_lights(light_manager);
 
         // create GUI window
         ui::create_gui_window("Border Color", border_color);
@@ -443,6 +448,14 @@ int main()
         #endif
 
         end_stencil_outline();
+
+        // semi-transparent sphere using blend function
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+        create_sphere(blending_shader, sphere_mesh, projection, view);
+
+        glDisable(GL_BLEND);
 
         ui::render_gui_window();
 
