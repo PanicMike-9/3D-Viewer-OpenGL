@@ -17,6 +17,7 @@ add_executable(app src/main.cpp
                    src/input_callbacks.cpp
                    src/editor_ui.cpp
                    src/geometry/sphere.cpp
+                   src/scene_light.cpp
               )
 
 # final app.exe
