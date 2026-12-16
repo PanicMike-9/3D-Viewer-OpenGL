@@ -144,7 +144,8 @@ void end_stencil_outline()
     glStencilMask(0xFF);
 }
 
-void create_sphere(Shader& sphere_shader, Mesh& sphere_mesh, glm::mat4& projection, glm::mat4& view)
+void create_sphere(Shader& sphere_shader, Mesh& sphere_mesh, 
+    const glm::mat4& projection, const glm::mat4& view, const glm::vec4& color = glm::vec4(1.0f))
 {
     sphere_shader.use();
 
@@ -155,8 +156,7 @@ void create_sphere(Shader& sphere_shader, Mesh& sphere_mesh, glm::mat4& projecti
     sphere_shader.set_mat4("view", view);
     sphere_shader.set_mat4("model", sphere_model);
 
-    glm::vec3 color {1.0f, 0.45f, 0.3f};
-    sphere_shader.set_vec4("sphereColor", glm::vec4(color, 0.50f));
+    sphere_shader.set_vec4("sphereColor", color);
 
     sphere_mesh.draw(sphere_shader);
 }
@@ -354,7 +354,7 @@ int main()
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-        create_sphere(blending_shader, sphere_mesh, projection, view);
+        create_sphere(blending_shader, sphere_mesh, projection, view, glm::vec4(1.0f, 0.5f, 1.0f, 0.30f));
 
         glDisable(GL_BLEND);
 
