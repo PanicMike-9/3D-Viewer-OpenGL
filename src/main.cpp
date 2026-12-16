@@ -360,6 +360,7 @@ int main()
 
         ui::render_gui_window();
 
+        // get started with Face Culling
         framebuffer_size_callback(main_window, WIN_WIDTH, WIN_HEIGHT);
         glfwSwapBuffers(main_window);
     }
