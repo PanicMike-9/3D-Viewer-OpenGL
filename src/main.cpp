@@ -354,13 +354,18 @@ int main()
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-        create_sphere(blending_shader, sphere_mesh, projection, view, glm::vec4(1.0f, 0.5f, 1.0f, 0.30f));
+        // face culling for back faces with clock-wise faces (no idea what this is)
+        glEnable(GL_CULL_FACE);
+        glCullFace(GL_BACK);
+        glFrontFace(GL_CW);
 
+        create_sphere(blending_shader, sphere_mesh, projection, view, glm::vec4(0.5f, 0.5f, 1.0f, 0.50f));
+
+        glDisable(GL_CULL_FACE);
         glDisable(GL_BLEND);
 
         ui::render_gui_window();
 
-        glEnable(GL_CULL_FACE);
         framebuffer_size_callback(main_window, WIN_WIDTH, WIN_HEIGHT);
         glfwSwapBuffers(main_window);
     }
