@@ -356,7 +356,7 @@ int main()
 
         // face culling for back faces with clock-wise faces (no idea what this is)
         glEnable(GL_CULL_FACE);
-        glCullFace(GL_BACK);
+        glCullFace(GL_FRONT);
         glFrontFace(GL_CW);
 
         create_sphere(blending_shader, sphere_mesh, projection, view, glm::vec4(0.5f, 0.5f, 1.0f, 0.50f));
