@@ -212,7 +212,7 @@ int main()
 {
     glfwInit();
 
-    GLFWwindow* main_window = glfwCreateWindow(WIN_WIDTH, WIN_HEIGHT, "Test new Gizmo", nullptr, nullptr);
+    GLFWwindow* main_window = glfwCreateWindow(WIN_WIDTH, WIN_HEIGHT, "Testing Frame buffers", nullptr, nullptr);
 
     if (!window_debug_msg(main_window))
     {
@@ -259,7 +259,7 @@ int main()
 
     Shader blending_shader("shaders/unlit_shape.vert", "shaders/unlit_shape.frag");
 
-    // framebuffer example
+    // framebuffer example (incomplete, scene will be completely black)
     unsigned int fbo {};
     glGenFramebuffers(1, &fbo);
     glBindFramebuffer(GL_FRAMEBUFFER, fbo);
