@@ -207,6 +207,7 @@ void destroy_terminate_window(GLFWwindow* main_window)
 
 LightManager light_manager;
 
+
 int main()
 {
     glfwInit();
@@ -257,6 +258,11 @@ int main()
     Mesh sphere_mesh(sphere.get_vertices(), sphere.get_indices());
 
     Shader blending_shader("shaders/unlit_shape.vert", "shaders/unlit_shape.frag");
+
+    // framebuffer example
+    unsigned int fbo {};
+    glGenFramebuffers(1, &fbo);
+    glBindFramebuffer(GL_FRAMEBUFFER, fbo);
 
     // main render loop
     while (!glfwWindowShouldClose(main_window))
@@ -363,7 +369,7 @@ int main()
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-        // default
+        // default (simply enabling GL_CULL_FACE globally should be enough)
         glEnable(GL_CULL_FACE);
         glCullFace(GL_BACK);
 
