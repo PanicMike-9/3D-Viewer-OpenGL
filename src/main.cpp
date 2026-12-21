@@ -144,19 +144,28 @@ void end_stencil_outline()
     glStencilMask(0xFF);
 }
 
+struct ShapeParams
+{
+    glm::vec3 pos      {0.0f};
+    glm::vec3 scale    {1.0f};
+    glm::vec3 rotation {0.0f};
+    glm::vec4 color    {1.0f};
+};
+
 void create_sphere(Shader& sphere_shader, Mesh& sphere_mesh, 
-    const glm::mat4& projection, const glm::mat4& view, const glm::vec4& color = glm::vec4(1.0f))
+    const glm::mat4& projection, const glm::mat4& view, const ShapeParams& param = {})
 {
     sphere_shader.use();
 
     glm::mat4 sphere_model = glm::mat4(1.0f);
-    sphere_model = glm::translate(sphere_model, glm::vec3(0.0f, 3.0f, 0.0f));
+    sphere_model = glm::translate(sphere_model, param.pos);
+    sphere_model = glm::scale(sphere_model, param.scale);
 
     sphere_shader.set_mat4("projection", projection);
     sphere_shader.set_mat4("view", view);
     sphere_shader.set_mat4("model", sphere_model);
 
-    sphere_shader.set_vec4("sphereColor", color);
+    sphere_shader.set_vec4("sphereColor", param.color);
 
     sphere_mesh.draw(sphere_shader);
 }
@@ -354,10 +363,8 @@ int main()
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-        // face culling for back faces with clock-wise faces (no idea what this is)
-        glEnable(GL_CULL_FACE);
-
         // default
+        glEnable(GL_CULL_FACE);
         glCullFace(GL_BACK);
 
         #if 0
@@ -366,7 +373,12 @@ int main()
         glFrontFace(GL_CW);
         #endif
 
-        create_sphere(blending_shader, sphere_mesh, projection, view, glm::vec4(0.5f, 0.5f, 1.0f, 0.50f));
+        create_sphere(blending_shader, sphere_mesh, projection, view, 
+                     {
+                        .pos = {0.0f, 3.0f, 0.0f},
+                        .scale = {1.0f, 1.0f, 1.0f},
+                        .color = {0.2f, 0.75f, 0.5f, 0.50f},
+                     });
 
         glDisable(GL_CULL_FACE);
         glDisable(GL_BLEND);
