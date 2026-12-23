@@ -262,7 +262,8 @@ int main()
     // framebuffer example (incomplete, scene will be completely black)
     unsigned int fbo {};
     glGenFramebuffers(1, &fbo);
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+    glDeleteFramebuffers(1, &fbo);
 
     // main render loop
     while (!glfwWindowShouldClose(main_window))
