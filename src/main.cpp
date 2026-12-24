@@ -260,10 +260,15 @@ int main()
     Shader blending_shader("shaders/unlit_shape.vert", "shaders/unlit_shape.frag");
 
     // framebuffer example (incomplete, scene will be completely black)
-    unsigned int fbo {};
-    glGenFramebuffers(1, &fbo);
-    glBindFramebuffer(GL_FRAMEBUFFER, fbo);
-    glDeleteFramebuffers(1, &fbo);
+    unsigned int frame_buffer {};
+    glGenFramebuffers(1, &frame_buffer);
+    glBindFramebuffer(GL_FRAMEBUFFER, frame_buffer);
+
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+    {
+        std::println("ERROR::FRAMEBUFFER:: framebuffer is not complete!");
+    }
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
     // main render loop
     while (!glfwWindowShouldClose(main_window))
