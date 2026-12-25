@@ -283,6 +283,8 @@ int main()
     unsigned int rbo {};
     glGenRenderbuffers(1, &rbo);
     glBindRenderbuffer(GL_RENDERBUFFER, rbo);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, WIN_WIDTH, WIN_HEIGHT);
+    glBindBuffer(GL_RENDERBUFFER, 0);
 
     // main render loop
     while (!glfwWindowShouldClose(main_window))
