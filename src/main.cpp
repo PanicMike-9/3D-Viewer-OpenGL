@@ -280,6 +280,10 @@ int main()
 
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex_color_buffer, 0);
 
+    unsigned int rbo {};
+    glGenRenderbuffers(1, &rbo);
+    glBindRenderbuffer(GL_RENDERBUFFER, rbo);
+
     // main render loop
     while (!glfwWindowShouldClose(main_window))
     {
