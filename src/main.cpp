@@ -216,6 +216,24 @@ float quad_vert[] =
      1.0f,  1.0f, 1.0f, 1.0f
 };
 
+void setup_filter_quad()
+{
+    unsigned int vbo, vao;
+    glGenVertexArrays(1, &vao);
+    glGenBuffers(1, &vbo);
+
+    glBindVertexArray(vao);
+
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(quad_vert), &quad_vert, GL_STATIC_DRAW);
+
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
+    glBindVertexArray(0);
+}
+
 LightManager light_manager;
 
 int main()
@@ -248,6 +266,8 @@ int main()
     glEnable(GL_DEPTH_TEST);
 
     window_background_color();
+
+    setup_filter_quad();
 
     // shader code files
     Shader shader("shaders/lighting_shader.vert", "shaders/lighting_shader.frag");
