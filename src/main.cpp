@@ -205,8 +205,18 @@ void destroy_terminate_window(GLFWwindow* main_window)
     std::println("WINDOW TERMINATED!");
 }
 
-LightManager light_manager;
+float quad_vert[] =
+{
+    -1.0f,  1.0f, 0.0f, 1.0f,
+    -1.0f, -1.0f, 0.0f, 0.0f,
+     1.0f, -1.0f, 1.0f, 0.0f,
 
+    -1.0f,  1.0f, 0.0f, 1.0f,
+     1.0f, -1.0f, 1.0f, 0.0f,
+     1.0f,  1.0f, 1.0f, 1.0f
+};
+
+LightManager light_manager;
 
 int main()
 {
