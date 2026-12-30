@@ -332,6 +332,10 @@ int main()
         last_frame = current_frame;
 
         exit_window(main_window); 
+        
+        // framebuffer passes begin
+        glBindFramebuffer(GL_FRAMEBUFFER, frame_buffer);
+        glEnable(GL_DEPTH_TEST);
 
         // clear screen's color memory to background color
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
