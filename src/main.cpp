@@ -274,6 +274,8 @@ int main()
 
     Shader outline_shader("shaders/obj_outline.vert", "shaders/obj_outline.frag");
 
+    Shader screen_shader("shaders/screen_shader.vert", "shaders/screen_shader.frag");
+
     // third-party 3D assets
     Model hum_model_1("assets/models/low_poly_human/scene.gltf");
     Model hum_model_2("assets/models/low_poly_human/scene.gltf");
