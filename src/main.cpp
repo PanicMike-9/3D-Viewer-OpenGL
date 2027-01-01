@@ -218,13 +218,13 @@ float quad_vert[] =
 
 void setup_filter_quad()
 {
-    unsigned int vbo, vao;
-    glGenVertexArrays(1, &vao);
-    glGenBuffers(1, &vbo);
+    unsigned int quad_vbo, quad_vao;
+    glGenVertexArrays(1, &quad_vao);
+    glGenBuffers(1, &quad_vbo);
 
-    glBindVertexArray(vao);
+    glBindVertexArray(quad_vao);
 
-    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBindBuffer(GL_ARRAY_BUFFER, quad_vbo);
     glBufferData(GL_ARRAY_BUFFER, sizeof(quad_vert), &quad_vert, GL_STATIC_DRAW);
 
     glEnableVertexAttribArray(0);
@@ -267,7 +267,7 @@ int main()
 
     window_background_color();
 
-    setup_filter_quad();
+    //setup_filter_quad();
 
     // shader code files
     Shader shader("shaders/lighting_shader.vert", "shaders/lighting_shader.frag");
@@ -320,6 +320,22 @@ int main()
     }
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
+    // screen quad setup
+    unsigned int quad_vbo, quad_vao;
+    glGenVertexArrays(1, &quad_vao);
+    glGenBuffers(1, &quad_vbo);
+
+    glBindVertexArray(quad_vao);
+
+    glBindBuffer(GL_ARRAY_BUFFER, quad_vbo);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(quad_vert), &quad_vert, GL_STATIC_DRAW);
+
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
+    glBindVertexArray(0);
+
     // main render loop
     while (!glfwWindowShouldClose(main_window))
     {
@@ -335,12 +351,11 @@ int main()
 
         exit_window(main_window); 
         
-        // framebuffer passes begin
+        // framebuffer pass beginning
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffer);
-        glEnable(GL_DEPTH_TEST);
-
-        // clear screen's color memory to background color
+        glClearColor(0.1f, 0.1f, 0.1f, 0.1f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+        glEnable(GL_DEPTH_TEST);
 
         // main view and projection, used everywhere
         glm::mat4 view = camera.get_view_matrix();
@@ -448,6 +463,18 @@ int main()
 
         glDisable(GL_CULL_FACE);
         glDisable(GL_BLEND);
+
+        // framebuffer second pass
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glClearColor(0.1f, 0.1f, 0.1f, 0.1f);
+        glClear(GL_COLOR_BUFFER_BIT);
+
+        // enabling screen shader on the quad
+        screen_shader.use();
+        glBindVertexArray(quad_vao);
+        glDisable(GL_DEPTH_TEST);
+        glBindTexture(GL_TEXTURE_2D, tex_color_buffer);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
 
         ui::render_gui_window();
 
