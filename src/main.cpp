@@ -26,8 +26,8 @@
 #include "imgui.h"
 
 // window height, width and aspect ratio values
-constexpr int WIN_WIDTH  {1280};
-constexpr int WIN_HEIGHT {720};
+constexpr int WIN_WIDTH  {1920};
+constexpr int WIN_HEIGHT {1080};
 
 constexpr float WIN_ASPECT {static_cast<float>(WIN_WIDTH) / static_cast<float>(WIN_HEIGHT)};
 
