@@ -62,10 +62,60 @@ void kernel_effect_filter()
     FragColor = vec4(col, 1.0);
 }
 
+void blur_filter()
+{
+    const int arr_size = 9;
+
+    vec2 offsets[arr_size] = vec2[arr_size](
+        vec2(-offset,    offset),
+        vec2( 0.0,       offset),
+        vec2( offset,    offset),
+        vec2(-offset,       0.0),
+        vec2( 0.0,          0.0),
+        vec2( offset,       0.0),
+        vec2(-offset,   -offset),
+        vec2( 0.0,      -offset),
+        vec2( offset,   -offset)
+    );
+
+    #if 1
+    float kernel[arr_size] = float[arr_size](
+        1.0 / 16.0, 2.0 / 16.0, 1.0 / 16.0,
+        2.0 / 16.0, 4.0 / 16.0, 2.0 / 16.0,
+        1.0 / 16.0, 2.0 / 16.0, 1.0 / 16.0
+    );
+    #endif
+
+    #if 0
+    float kernel[arr_size] = float[arr_size](
+        1.0 / 8.0, 2.0 / 8.0, 1.0 / 8.0,
+        2.0 / 8.0, 4.0 / 8.0, 2.0 / 8.0,
+        1.0 / 8.0, 2.0 / 8.0, 1.0 / 8.0
+    );
+    #endif
+
+    vec3 sampleTex[arr_size];
+
+    for (int i = 0; i < sampleTex.length(); ++i)
+    {
+        sampleTex[i] = vec3(texture(screenTexture, TexCoords.st + offsets[i]));
+    }
+
+    vec3 col = vec3(0.0);
+
+    for (int i = 0; i < sampleTex.length(); ++i)
+    {
+        col += sampleTex[i] * kernel[i];
+    }
+
+    FragColor = vec4(col, 1.0);
+}
+
 void main()
 {
     //regular_pass();
     //inversion_filter();
     //grey_scale_filter();
-    kernel_effect_filter();
+    //kernel_effect_filter();
+    blur_filter();
 }
