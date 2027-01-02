@@ -47,14 +47,14 @@ void kernel_effect_filter()
 
     vec3 sampleTex[arr_size];
 
-    for (int i = 0; i < arr_size; ++i)
+    for (int i = 0; i < sampleTex.length(); ++i)
     {
         sampleTex[i] = vec3(texture(screenTexture, TexCoords.st + offsets[i]));
     }
 
     vec3 col = vec3(0.0);
 
-    for (int i = 0; i < arr_size; ++i)
+    for (int i = 0; i < sampleTex.length(); ++i)
     {
         col += sampleTex[i] * kernel[i];
     }
