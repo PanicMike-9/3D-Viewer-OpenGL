@@ -222,7 +222,7 @@ int main()
 {
     glfwInit();
 
-    GLFWwindow* main_window = glfwCreateWindow(WIN_WIDTH, WIN_HEIGHT, "Testing Frame buffers", nullptr, nullptr);
+    GLFWwindow* main_window = glfwCreateWindow(WIN_WIDTH, WIN_HEIGHT, "Testing Post-Processing Filters", nullptr, nullptr);
 
     if (!window_debug_msg(main_window))
     {
@@ -331,7 +331,7 @@ int main()
 
         exit_window(main_window); 
         
-        // framebuffer pass beginning
+        // framebuffer pass beginning (pass 1)
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffer);
         glClearColor(0.1f, 0.1f, 0.1f, 0.1f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
