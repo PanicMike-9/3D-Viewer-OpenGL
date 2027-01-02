@@ -205,7 +205,7 @@ void destroy_terminate_window(GLFWwindow* main_window)
     std::println("WINDOW TERMINATED!");
 }
 
-float quad_vert[] =
+constexpr float quad_vert[] =
 {
     -1.0f,  1.0f, 0.0f, 1.0f,
     -1.0f, -1.0f, 0.0f, 0.0f,
